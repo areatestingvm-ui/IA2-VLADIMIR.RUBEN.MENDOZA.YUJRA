@@ -4,34 +4,42 @@ import joblib
 import plotly.graph_objects as go
 
 # ============================================================
-# CONFIGURACIÓN DE LA PÁGINA Y ESTILOS
+# CONFIGURACIÓN DE LA PÁGINA
 # ============================================================
-st.set_page_config(page_title="Predicción de Rendimiento Académico", page_icon="", layout="wide")
+st.set_page_config(page_title="Predicción de Rendimiento Académico", layout="wide")
 
-# Estilos CSS personalizados para un look institucional
+# ============================================================
+# ESTILOS CSS PARA FORZAR EL DISEÑO CLARO Y FORMAL
+# ============================================================
 st.markdown("""
     <style>
-    /* Fondo principal blanco */
-    .stApp { background-color: #ffffff; }
+    /* Forzar fondo blanco en toda la app */
+    .stApp { background-color: #ffffff !important; }
     
-    /* Títulos en azul oscuro */
-    h1 { color: #0a2540; font-family: 'Segoe UI', sans-serif; font-weight: 700; }
-    h2 { color: #0a2540; font-family: 'Segoe UI', sans-serif; }
-    h3 { color: #425466; font-family: 'Segoe UI', sans-serif; }
+    /* Forzar color oscuro para todos los textos (evita el texto blanco invisible) */
+    h1, h2, h3, p, span, div, label {
+        color: #0a2540 !important;
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
     
-    /* Botón principal */
+    /* Achicar el ancho del panel lateral (Sidebar) */
+    [data-testid="stSidebar"] {
+        min-width: 250px !important;
+        max-width: 250px !important;
+        background-color: #f8f9fa !important;
+    }
+    
+    /* Estilo del botón principal */
     .stButton>button { 
-        background-color: #0a2540; 
-        color: white; 
+        background-color: #0a2540 !important; 
+        color: #ffffff !important; 
         border-radius: 6px; 
         font-weight: 600;
         padding: 10px 24px;
-        transition: all 0.3s ease;
+        border: none;
+        width: 100%;
     }
-    .stButton>button:hover { background-color: #1a3b5c; }
-    
-    /* Tarjetas de resultado */
-    .reportview-container .main .block-container { padding-top: 2rem; }
+    .stButton>button:hover { background-color: #1a3b5c !important; }
     </style>
 """, unsafe_allow_html=True)
 
@@ -54,7 +62,6 @@ except Exception as e:
 # PANEL LATERAL (SIDEBAR)
 # ============================================================
 with st.sidebar:
-    st.image("https://cdn-icons-png.flaticon.com/512/3413/3413580.png", width=100)
     st.title("Panel de Control")
     st.markdown("---")
     st.markdown("**Información del Modelo:**")
@@ -64,7 +71,9 @@ with st.sidebar:
         "**Sensibilidad (Recall):** 97.72%"
     )
     st.markdown("---")
-    st.caption("Desarrollado para la materia de Inteligencia Artificial II - 2026")
+    st.markdown("**Desarrollado por:**")
+    st.markdown("Vladimir Ruben Mendoza Yujra")
+    st.caption("Inteligencia Artificial II - 2026")
 
 # ============================================================
 # CUERPO PRINCIPAL
@@ -93,7 +102,7 @@ with col2:
 
 st.markdown("<br>", unsafe_allow_html=True)
 
-if st.button("EVALUAR RENDIMIENTO ACADÉMICO", type="primary", use_container_width=True):
+if st.button("EVALUAR RENDIMIENTO ACADÉMICO"):
     
     # Rellenar las variables base del dataset
     datos_estudiante = {
@@ -127,7 +136,7 @@ if st.button("EVALUAR RENDIMIENTO ACADÉMICO", type="primary", use_container_wid
             mode = "gauge+number",
             value = prob * 100,
             number = {'suffix': "%", 'font': {'color': '#0a2540'}},
-            title = {'text': "Probabilidad de Aprobación", 'font': {'size': 18, 'color': '#425466'}},
+            title = {'text': "Probabilidad de Aprobación", 'font': {'size': 18, 'color': '#0a2540'}},
             gauge = {
                 'axis': {'range': [None, 100], 'tickwidth': 1, 'tickcolor': "#0a2540"},
                 'bar': {'color': "#0a2540"},
@@ -140,7 +149,7 @@ if st.button("EVALUAR RENDIMIENTO ACADÉMICO", type="primary", use_container_wid
                 ]
             }
         ))
-        fig_gauge.update_layout(height=280, margin=dict(l=20, r=20, t=40, b=20))
+        fig_gauge.update_layout(height=280, margin=dict(l=20, r=20, t=40, b=20), paper_bgcolor='white')
         st.plotly_chart(fig_gauge, use_container_width=True)
 
     with res_col2:
