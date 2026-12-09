@@ -4,9 +4,15 @@ import joblib
 import plotly.graph_objects as go
 
 # ============================================================
-# CONFIGURACIÓN DE LA PÁGINA
+# CONFIGURACIÓN DE LA PÁGINA (OCUPAR TODA LA PANTALLA)
 # ============================================================
-st.set_page_config(page_title="Predicción de Rendimiento Académico", layout="wide")
+# layout="wide" hace que ocupe todo el ancho. 
+# initial_sidebar_state="collapsed" hace que el panel esté oculto por defecto.
+st.set_page_config(
+    page_title="Predicción de Rendimiento Académico", 
+    layout="wide",
+    initial_sidebar_state="expanded" # Cambia a "collapsed" si prefieres que empiece cerrado
+)
 
 # ============================================================
 # ESTILOS CSS PARA FORZAR EL DISEÑO CLARO Y FORMAL
@@ -16,17 +22,27 @@ st.markdown("""
     /* Forzar fondo blanco en toda la app */
     .stApp { background-color: #ffffff !important; }
     
-    /* Forzar color oscuro para todos los textos (evita el texto blanco invisible) */
+    /* Forzar color oscuro para todos los textos */
     h1, h2, h3, p, span, div, label {
         color: #0a2540 !important;
         font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
     }
     
-    /* Achicar el ancho del panel lateral (Sidebar) */
+    /* Reducir el espacio en blanco de los margenes laterales */
+    .block-container {
+        padding-top: 2rem !important;
+        padding-bottom: 2rem !important;
+        padding-left: 3rem !important;
+        padding-right: 3rem !important;
+        max-width: 100% !important;
+    }
+
+    /* Achicar un poco el ancho del panel lateral para que no quite espacio */
     [data-testid="stSidebar"] {
         min-width: 250px !important;
         max-width: 250px !important;
         background-color: #f8f9fa !important;
+        border-right: 1px solid #e0e0e0;
     }
     
     /* Estilo del botón principal */
@@ -89,12 +105,12 @@ st.divider()
 col1, col2 = st.columns(2, gap="large")
 
 with col1:
-    st.subheader("📚 Datos Académicos (1er Semestre)")
+    st.subheader("Datos Académicos (1er Semestre)")
     aprobadas_1 = st.number_input("Materias aprobadas en el 1er semestre", min_value=0, max_value=20, value=5)
     nota_1 = st.number_input("Nota promedio del 1er semestre (0 a 20)", min_value=0.0, max_value=20.0, value=12.0, step=0.5)
 
 with col2:
-    st.subheader("🏦 Contexto Socioeconómico")
+    st.subheader("Contexto Socioeconómico")
     matricula = st.selectbox("¿Matrícula al día?", ["Sí", "No"])
     deuda = st.selectbox("¿Tiene deudas con la universidad?", ["No", "Sí"])
     beca = st.selectbox("¿Es beneficiario de una beca?", ["No", "Sí"])
