@@ -4,58 +4,54 @@ import joblib
 import plotly.graph_objects as go
 
 # ============================================================
-# CONFIGURACIÓN DE LA PÁGINA (OCUPAR TODA LA PANTALLA)
+# CONFIGURACIÓN DE LA PÁGINA
 # ============================================================
-# layout="wide" hace que ocupe todo el ancho. 
-# initial_sidebar_state="collapsed" hace que el panel esté oculto por defecto.
 st.set_page_config(
     page_title="Predicción de Rendimiento Académico", 
     layout="wide",
-    initial_sidebar_state="expanded" # Cambia a "collapsed" si prefieres que empiece cerrado
+    initial_sidebar_state="expanded" 
 )
 
 # ============================================================
-# ESTILOS CSS PARA FORZAR EL DISEÑO CLARO Y FORMAL
+# ESTILOS CSS CORREGIDOS
 # ============================================================
 st.markdown("""
     <style>
-    /* Forzar fondo blanco en toda la app */
+    /* 1. Forzar fondo blanco en toda la app */
     .stApp { background-color: #ffffff !important; }
     
-    /* Forzar color oscuro para todos los textos */
-    h1, h2, h3, p, span, div, label {
+    /* 2. Forzar color oscuro para los textos generales */
+    h1, h2, h3, p, span, label {
         color: #0a2540 !important;
         font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
     }
     
-    /* Reducir el espacio en blanco de los margenes laterales */
+    /* 3. Ocupar el 100% del ancho de la pantalla (elimina los margenes laterales gigantes) */
     .block-container {
         padding-top: 2rem !important;
         padding-bottom: 2rem !important;
-        padding-left: 3rem !important;
-        padding-right: 3rem !important;
+        padding-left: 2rem !important;
+        padding-right: 2rem !important;
         max-width: 100% !important;
     }
 
-    /* Achicar un poco el ancho del panel lateral para que no quite espacio */
-    [data-testid="stSidebar"] {
-        min-width: 250px !important;
-        max-width: 250px !important;
-        background-color: #f8f9fa !important;
-        border-right: 1px solid #e0e0e0;
-    }
-    
-    /* Estilo del botón principal */
+    /* 4. Arreglar el botón: Fondo azul oscuro y LETRAS BLANCAS */
     .stButton>button { 
         background-color: #0a2540 !important; 
         color: #ffffff !important; 
         border-radius: 6px; 
-        font-weight: 600;
-        padding: 10px 24px;
+        font-weight: bold;
+        font-size: 16px;
+        padding: 15px 24px;
         border: none;
         width: 100%;
     }
     .stButton>button:hover { background-color: #1a3b5c !important; }
+    
+    /* 5. Ocultar el botón de "Manage app" de Streamlit en la esquina inferior derecha */
+    [data-testid="manage-app-button"] {
+        display: none !important;
+    }
     </style>
 """, unsafe_allow_html=True)
 
@@ -118,6 +114,7 @@ with col2:
 
 st.markdown("<br>", unsafe_allow_html=True)
 
+# Botón de evaluación
 if st.button("EVALUAR RENDIMIENTO ACADÉMICO"):
     
     # Rellenar las variables base del dataset
