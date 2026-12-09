@@ -6,68 +6,40 @@ import plotly.graph_objects as go
 # ============================================================
 # CONFIGURACIÓN DE LA PÁGINA
 # ============================================================
-st.set_page_config(page_title="Predicción de Rendimiento", layout="wide")
+st.set_page_config(page_title="Predicción de Rendimiento Académico", layout="wide")
 
 # ============================================================
-# DISEÑO INSTITUCIONAL (AZUL Y BLANCO DE ALTO CONTRASTE)
+# ESTILOS CSS PARA FORZAR EL DISEÑO CLARO Y FORMAL
 # ============================================================
 st.markdown("""
     <style>
-    /* 1. Fondo principal Azul Marino Profundo */
-    .stApp { 
-        background-color: #0b1a30 !important; 
-    }
+    /* Forzar fondo blanco en toda la app */
+    .stApp { background-color: #ffffff !important; }
     
-    /* 2. Panel Lateral un poco más oscuro */
-    [data-testid="stSidebar"] {
-        background-color: #081221 !important;
-        border-right: 1px solid #1a3b5c;
-        min-width: 260px !important;
-        max-width: 260px !important;
-    }
-    
-    /* 3. Letras Blancas y Celestes para los títulos y textos */
-    h1, h2, h3, h4, p, span, div, label {
-        color: #ffffff !important;
+    /* Forzar color oscuro para todos los textos (evita el texto blanco invisible) */
+    h1, h2, h3, p, span, div, label {
+        color: #0a2540 !important;
         font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
     }
     
-    /* 4. Letras celestes para los subtítulos para dar un toque formal */
-    h2, h3 { color: #8bb4e5 !important; }
-
-    /* 5. Estilo de las cajas de entrada de texto (Fondo blanco, letra oscura) */
-    div[data-baseweb="input"] > div, div[data-baseweb="select"] > div {
-        background-color: #ffffff !important;
-        color: #0b1a30 !important;
-        border-radius: 6px;
-        border: 1px solid #8bb4e5;
-    }
-    input, select {
-        color: #0b1a30 !important;
-        font-weight: 600 !important;
+    /* Achicar el ancho del panel lateral (Sidebar) */
+    [data-testid="stSidebar"] {
+        min-width: 250px !important;
+        max-width: 250px !important;
+        background-color: #f8f9fa !important;
     }
     
-    /* 6. Botón principal en azul claro brillante */
+    /* Estilo del botón principal */
     .stButton>button { 
-        background-color: #1f73b8 !important; 
+        background-color: #0a2540 !important; 
         color: #ffffff !important; 
         border-radius: 6px; 
-        font-weight: bold;
-        padding: 12px 24px;
+        font-weight: 600;
+        padding: 10px 24px;
         border: none;
         width: 100%;
-        transition: 0.3s;
     }
-    .stButton>button:hover { 
-        background-color: #2a8de6 !important; 
-    }
-
-    /* 7. Estilo del panel de información del Sidebar */
-    .stAlert {
-        background-color: #112847 !important;
-        color: #ffffff !important;
-        border: 1px solid #1f73b8;
-    }
+    .stButton>button:hover { background-color: #1a3b5c !important; }
     </style>
 """, unsafe_allow_html=True)
 
@@ -83,19 +55,19 @@ def cargar_modelo():
 try:
     modelo, columnas = cargar_modelo()
 except Exception as e:
-    st.error(f"Error crítico al cargar el modelo: {e}")
+    st.error(f"Error crítico: No se pudieron cargar los archivos del modelo. Detalles: {e}")
     st.stop()
 
 # ============================================================
 # PANEL LATERAL (SIDEBAR)
 # ============================================================
 with st.sidebar:
-    st.markdown("<h1 style='color: #8bb4e5 !important;'>Panel de Control</h1>", unsafe_allow_html=True)
+    st.title("Panel de Control")
     st.markdown("---")
-    st.markdown("**Métricas del Modelo:**")
+    st.markdown("**Información del Modelo:**")
     st.info(
         "**Algoritmo:** XGBoost\n\n"
-        "**Exactitud (AUC):** 97.96%\n\n"
+        "**Exactitud (AUC-ROC):** 97.96%\n\n"
         "**Sensibilidad (Recall):** 97.72%"
     )
     st.markdown("---")
@@ -117,12 +89,12 @@ st.divider()
 col1, col2 = st.columns(2, gap="large")
 
 with col1:
-    st.subheader("Datos Académicos (1er Semestre)")
+    st.subheader("📚 Datos Académicos (1er Semestre)")
     aprobadas_1 = st.number_input("Materias aprobadas en el 1er semestre", min_value=0, max_value=20, value=5)
     nota_1 = st.number_input("Nota promedio del 1er semestre (0 a 20)", min_value=0.0, max_value=20.0, value=12.0, step=0.5)
 
 with col2:
-    st.subheader("Contexto Socioeconómico")
+    st.subheader("🏦 Contexto Socioeconómico")
     matricula = st.selectbox("¿Matrícula al día?", ["Sí", "No"])
     deuda = st.selectbox("¿Tiene deudas con la universidad?", ["No", "Sí"])
     beca = st.selectbox("¿Es beneficiario de una beca?", ["No", "Sí"])
@@ -159,68 +131,49 @@ if st.button("EVALUAR RENDIMIENTO ACADÉMICO"):
     res_col1, res_col2 = st.columns([1, 1], gap="large")
 
     with res_col1:
-        # Gráfico de velocímetro adaptado al modo oscuro
+        # Gráfico de velocímetro (Gauge)
         fig_gauge = go.Figure(go.Indicator(
             mode = "gauge+number",
             value = prob * 100,
-            number = {'suffix': "%", 'font': {'color': '#ffffff', 'size': 40}},
-            title = {'text': "Probabilidad de Aprobación", 'font': {'size': 18, 'color': '#8bb4e5'}},
+            number = {'suffix': "%", 'font': {'color': '#0a2540'}},
+            title = {'text': "Probabilidad de Aprobación", 'font': {'size': 18, 'color': '#0a2540'}},
             gauge = {
-                'axis': {'range': [None, 100], 'tickwidth': 1, 'tickcolor': "#ffffff"},
-                'bar': {'color': "#1f73b8"},
-                'bgcolor': "#112847",
+                'axis': {'range': [None, 100], 'tickwidth': 1, 'tickcolor': "#0a2540"},
+                'bar': {'color': "#0a2540"},
+                'bgcolor': "white",
                 'borderwidth': 2,
-                'bordercolor': "#1f73b8",
+                'bordercolor': "#e2e8f0",
                 'steps': [
-                    {'range': [0, 50], 'color': '#4a1515'},   # Rojo oscuro
-                    {'range': [50, 100], 'color': '#144a25'}  # Verde oscuro
+                    {'range': [0, 50], 'color': '#fee2e2'},   # Rojo claro
+                    {'range': [50, 100], 'color': '#dcfce7'}  # Verde claro
                 ]
             }
         ))
-        fig_gauge.update_layout(
-            height=300, 
-            margin=dict(l=20, r=20, t=50, b=20), 
-            paper_bgcolor='rgba(0,0,0,0)', 
-            plot_bgcolor='rgba(0,0,0,0)'
-        )
+        fig_gauge.update_layout(height=280, margin=dict(l=20, r=20, t=40, b=20), paper_bgcolor='white')
         st.plotly_chart(fig_gauge, use_container_width=True)
 
     with res_col2:
-        # Tarjetas de alerta personalizadas
         if prob >= 0.5:
-            st.markdown(f"""
-            <div style="background-color: #144a25; border-left: 5px solid #2ecc71; padding: 20px; border-radius: 5px;">
-                <h3 style="color: #2ecc71 !important; margin-top: 0;">RENDIMIENTO ADECUADO</h3>
-                <p style="color: #ffffff; font-size: 16px;"><strong>Probabilidad:</strong> {prob:.2%}</p>
-                <p style="color: #ffffff;">El estudiante presenta un perfil académico favorable. Se recomienda mantener el plan de estudios regular.</p>
-            </div>
-            """, unsafe_allow_html=True)
+            st.success(f"### RENDIMIENTO ADECUADO\n**Probabilidad:** {prob:.2%}\n\nEl estudiante presenta un perfil académico favorable. Se recomienda mantener el plan de estudios regular.")
         else:
-            st.markdown(f"""
-            <div style="background-color: #4a1515; border-left: 5px solid #e74c3c; padding: 20px; border-radius: 5px;">
-                <h3 style="color: #e74c3c !important; margin-top: 0;">ALERTA: RIESGO DE REPROBACIÓN</h3>
-                <p style="color: #ffffff; font-size: 16px;"><strong>Probabilidad:</strong> {prob:.2%}</p>
-                <p style="color: #ffffff;">El estudiante requiere atención inmediata. Se recomienda derivar a tutoría o reforzamiento académico.</p>
-            </div>
-            """, unsafe_allow_html=True)
+            st.error(f"### ALERTA: RIESGO DE REPROBACIÓN\n**Probabilidad:** {prob:.2%}\n\nEl estudiante requiere atención inmediata. Se recomienda derivar a tutoría o reforzamiento académico.")
 
-        st.markdown("<br>", unsafe_allow_html=True)
-        st.markdown("**Variables con mayor impacto (SHAP):**")
+        st.markdown("---")
+        st.markdown("**Variables con mayor impacto en esta decisión (SHAP):**")
         
-        # Gráfico de barras SHAP adaptado al modo oscuro
-        variables = ['Materias aprobadas (1er sem)', 'Nota promedio (1er sem)', 'Matrícula al día', 'Edad', 'Nota de admisión']
+        # Gráfico de barras SHAP
+        variables = ['Materias aprobadas (1er sem)', 'Nota promedio (1er sem)', 'Matrícula al día', 'Edad al inscribirse', 'Nota de admisión']
         importancias = [1.0, 0.85, 0.40, 0.25, 0.15]
         
         fig_bar = go.Figure(go.Bar(
             x=importancias, y=variables, orientation='h', 
-            marker_color='#1f73b8',
+            marker_color='#0a2540',
             text=[f"{x:.2f}" for x in importancias], textposition='inside', textfont_color='white'
         ))
         fig_bar.update_layout(
             xaxis_title="Nivel de importancia",
-            yaxis=dict(autorange="reversed", tickfont=dict(color='#ffffff')),
-            xaxis=dict(tickfont=dict(color='#ffffff')),
+            yaxis=dict(autorange="reversed"),
             height=250, margin=dict(l=20, r=20, t=10, b=20),
-            plot_bgcolor='rgba(0,0,0,0)', paper_bgcolor='rgba(0,0,0,0)'
+            plot_bgcolor='white', paper_bgcolor='white'
         )
         st.plotly_chart(fig_bar, use_container_width=True)
