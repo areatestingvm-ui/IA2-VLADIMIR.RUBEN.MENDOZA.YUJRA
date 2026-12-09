@@ -13,20 +13,18 @@ st.set_page_config(
 )
 
 # ============================================================
-# ESTILOS CSS CORREGIDOS
+# ESTILOS CSS CORREGIDOS (BOTÓN Y PANTALLA COMPLETA)
 # ============================================================
 st.markdown("""
     <style>
-    /* 1. Forzar fondo blanco en toda la app */
+    /* 1. Fondo blanco y textos generales */
     .stApp { background-color: #ffffff !important; }
-    
-    /* 2. Forzar color oscuro para los textos generales */
     h1, h2, h3, p, span, label {
         color: #0a2540 !important;
         font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
     }
     
-    /* 3. Ocupar el 100% del ancho de la pantalla (elimina los margenes laterales gigantes) */
+    /* 2. Ocupar el 100% del ancho de la pantalla */
     .block-container {
         padding-top: 2rem !important;
         padding-bottom: 2rem !important;
@@ -35,22 +33,40 @@ st.markdown("""
         max-width: 100% !important;
     }
 
-    /* 4. Arreglar el botón: Fondo azul oscuro y LETRAS BLANCAS */
-    .stButton>button { 
-        background-color: #0a2540 !important; 
-        color: #ffffff !important; 
-        border-radius: 6px; 
-        font-weight: bold;
-        font-size: 16px;
-        padding: 15px 24px;
-        border: none;
-        width: 100%;
+    /* 3. Ocultar el botón de Streamlit */
+    [data-testid="manage-app-button"] { display: none !important; }
+
+    /* 4. Estilo del Botón (Fondo azul) */
+    div.stButton > button:first-child {
+        background-color: #0a2540 !important;
+        border: 2px solid #0a2540 !important;
+        border-radius: 6px !important;
+        padding: 12px 24px !important;
+        width: 100% !important;
+        transition: all 0.3s ease;
     }
-    .stButton>button:hover { background-color: #1a3b5c !important; }
-    
-    /* 5. Ocultar el botón de "Manage app" de Streamlit en la esquina inferior derecha */
-    [data-testid="manage-app-button"] {
-        display: none !important;
+
+    /* 5. Fuerza bruta para letras blancas dentro del botón */
+    div.stButton > button:first-child div,
+    div.stButton > button:first-child p,
+    div.stButton > button:first-child span,
+    div.stButton > button:first-child * {
+        color: #ffffff !important;
+        font-weight: 700 !important;
+        font-size: 16px !important;
+        font-family: 'Segoe UI', sans-serif !important;
+    }
+
+    /* 6. Efecto Hover (pasar el mouse) */
+    div.stButton > button:hover {
+        background-color: #1a3b5c !important;
+        border-color: #1a3b5c !important;
+    }
+    div.stButton > button:hover div,
+    div.stButton > button:hover p,
+    div.stButton > button:hover span,
+    div.stButton > button:hover * {
+        color: #ffffff !important;
     }
     </style>
 """, unsafe_allow_html=True)
